@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Section Form View (opened from newsletter inline list)
+         ============================================================ -->
+    <record id="view_newsletter_section_form" model="ir.ui.view">
+        <field name="name">elks.newsletter.section.form</field>
+        <field name="model">elks.newsletter.section</field>
+        <field name="arch" type="xml">
+            <form string="Newsletter Section">
+                <sheet>
+                    <group>
+                        <group string="Section Identity">
+                            <field name="newsletter_id" readonly="1"/>
+                            <field name="section_type"/>
+                            <field name="title"/>
+                            <field name="subtitle"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Layout">
+                            <field name="column_width"/>
+                            <field name="page_placement"/>
+                            <field name="show_border"/>
+                            <field name="show_background"/>
+                        </group>
+                    </group>
+
+                    <group string="Author / Officer">
+                        <group>
+                            <field name="author_partner_id"
+                                   options="{'no_create': True}"/>
+                            <field name="author_name"/>
+                            <field name="author_role"/>
+                            <field name="show_author_photo"/>
+                        </group>
+                        <group>
+                            <field name="author_photo" widget="image"
+                                   options="{'size': [150, 150]}"
+                                   invisible="not show_author_photo"/>
+                        </group>
+                    </group>
+
+                    <group string="Content">
+                        <field name="body" colspan="2"/>
+                    </group>
+
+                    <group string="Image">
+                        <group>
+                            <field name="image" widget="image"
+                                   options="{'size': [300, 300]}"/>
+                            <field name="image_caption"/>
+                        </group>
+                        <group>
+                            <field name="image_fit"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Section List View (standalone)
+         ============================================================ -->
+    <record id="view_newsletter_section_tree" model="ir.ui.view">
+        <field name="name">elks.newsletter.section.tree</field>
+        <field name="model">elks.newsletter.section</field>
+        <field name="arch" type="xml">
+            <list string="Newsletter Sections">
+                <field name="sequence" widget="handle"/>
+                <field name="newsletter_id"/>
+                <field name="section_type"/>
+                <field name="title"/>
+                <field name="author_name" optional="show"/>
+                <field name="column_width"/>
+                <field name="page_placement"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

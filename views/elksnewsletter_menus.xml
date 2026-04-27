@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root: Newsletter -->
+    <menuitem id="menu_elksnewsletter_root"
+              name="Newsletter"
+              sequence="92"
+              web_icon="elksnewsletter,static/description/icon.png"
+              groups="group_elksnewsletter_user"/>
+
+    <menuitem id="menu_elksnewsletter_newsletters"
+              name="Newsletters"
+              parent="menu_elksnewsletter_root"
+              action="action_newsletters"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Form View
+         ============================================================ -->
+    <record id="view_newsletter_form" model="ir.ui.view">
+        <field name="name">elks.newsletter.form</field>
+        <field name="model">elks.newsletter</field>
+        <field name="arch" type="xml">
+            <form string="Newsletter">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,review,published"/>
+
+                    <button name="action_submit_review" type="object"
+                            string="Submit for Review"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_publish" type="object"
+                            string="Publish"
+                            class="btn-primary"
+                            invisible="state != 'review'"
+                            groups="elksnewsletter.group_elksnewsletter_manager"/>
+
+                    <button name="action_archive_newsletter" type="object"
+                            string="Archive"
+                            invisible="state != 'published'"
+                            groups="elksnewsletter.group_elksnewsletter_manager"/>
+
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state not in ('review', 'archived')"/>
+
+                    <button name="action_preview_pdf" type="object"
+                            string="Preview"
+                            icon="fa-eye"
+                            invisible="state == 'draft' and section_count == 0"/>
+
+                    <button name="action_download_pdf" type="object"
+                            string="Download PDF"
+                            icon="fa-download"
+                            invisible="state == 'draft' and section_count == 0"/>
+
+                    <button name="action_generate_pdf" type="object"
+                            string="Save PDF to Record"
+                            icon="fa-save"/>
+
+                    <button name="action_duplicate_previous" type="object"
+                            string="Duplicate From Previous Month"
+                            icon="fa-copy"
+                            invisible="state != 'draft'"
+                            confirm="This will copy all sections from last month. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Issue Details">
+                            <field name="month"/>
+                            <field name="year"/>
+                            <field name="volume"/>
+                            <field name="issue_number"/>
+                            <field name="published_date"
+                                   readonly="1"
+                                   invisible="not published_date"/>
+                        </group>
+                        <group string="Lodge Information">
+                            <field name="lodge_name"/>
+                            <field name="lodge_number"/>
+                            <field name="city_state"/>
+                            <field name="website"/>
+                            <field name="phone"/>
+                            <field name="tagline"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Operating Hours">
+                            <field name="office_hours"/>
+                            <field name="lounge_hours"/>
+                        </group>
+                        <group string="Branding">
+                            <field name="logo_primary" widget="image"
+                                   options="{'size': [128, 128]}"/>
+                            <field name="logo_lodge" widget="image"
+                                   options="{'size': [128, 128]}"/>
+                            <field name="cover_image" widget="image"
+                                   options="{'size': [200, 100]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Sections" name="sections">
+                            <field name="section_ids" context="{'default_newsletter_id': active_id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="section_type"/>
+                                    <field name="title"/>
+                                    <field name="author_name" optional="show"/>
+                                    <field name="author_role" optional="hide"/>
+                                    <field name="column_width" optional="show"/>
+                                    <field name="page_placement" optional="hide"/>
+                                    <field name="show_border" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Generated PDF" name="pdf"
+                              invisible="not pdf_file">
+                            <group>
+                                <field name="pdf_file" filename="pdf_filename"/>
+                                <field name="pdf_filename" invisible="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"
+                                   placeholder="Internal notes about this issue..."/>
+                        </page>
+                    </notebook>
+
+                    <field name="section_count" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         List View
+         ============================================================ -->
+    <record id="view_newsletter_tree" model="ir.ui.view">
+        <field name="name">elks.newsletter.tree</field>
+        <field name="model">elks.newsletter</field>
+        <field name="arch" type="xml">
+            <list string="Newsletters"
+                  decoration-muted="state == 'archived'"
+                  decoration-info="state == 'review'"
+                  decoration-success="state == 'published'">
+                <field name="name"/>
+                <field name="month"/>
+                <field name="year"/>
+                <field name="volume" optional="show"/>
+                <field name="issue_number" optional="show"/>
+                <field name="section_count" string="Sections"/>
+                <field name="published_date" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'review'"
+                       decoration-success="state == 'published'"
+                       decoration-muted="state == 'archived'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Search View
+         ============================================================ -->
+    <record id="view_newsletter_search" model="ir.ui.view">
+        <field name="name">elks.newsletter.search</field>
+        <field name="model">elks.newsletter</field>
+        <field name="arch" type="xml">
+            <search string="Newsletters">
+                <field name="name"/>
+                <field name="year"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_review" string="In Review"
+                        domain="[('state', '=', 'review')]"/>
+                <filter name="filter_published" string="Published"
+                        domain="[('state', '=', 'published')]"/>
+                <filter name="filter_archived" string="Archived"
+                        domain="[('state', '=', 'archived')]"/>
+                <group>
+                    <filter name="group_year" string="Year"
+                            context="{'group_by': 'year'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Actions
+         ============================================================ -->
+    <record id="action_newsletters" model="ir.actions.act_window">
+        <field name="name">Newsletters</field>
+        <field name="res_model">elks.newsletter</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_draft': 1, 'search_default_filter_review': 1, 'search_default_filter_published': 1}</field>
+    </record>
+
+</odoo>
